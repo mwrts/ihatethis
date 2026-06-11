@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>·</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,300;0,400;0,600;1,400&family=Noto+Serif+JP:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nord0: #2e3440;
+    --nord1: #3b4252;
+    --nord2: #434c5e;
+    --nord3: #4c566a;
+    --snow:  #d8dee9;
+    --snow2: #e5e9f0;
+    --frost: #81a1c1;
+    --frost2:#88c0d0;
+    --brown: #b08968;
+    --brown2:#8a6f56;
+    --brown-dim:#6e5844;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--nord0);
+    color: var(--snow);
+    font-family: 'Noto Serif', 'Noto Serif JP', serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .grid {
+    width: 100%;
+    max-width: 880px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  .card {
+    background: var(--nord1);
+    border: 1px solid var(--nord2);
+    border-radius: 10px;
+    padding: 1.6rem 1.8rem;
+  }
+  .card h2 {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--brown);
+    margin-bottom: 1.1rem;
+  }
+  /* ---- countdown ---- */
+  .countdown { grid-column: 1 / -1; text-align: center; }
+  .countdown .days {
+    font-size: 3.6rem;
+    font-weight: 300;
+    color: var(--frost2);
+    line-height: 1;
+  }
+  .countdown .sub {
+    margin-top: 0.5rem;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--nord3);
+  }
+  .countdown .hms {
+    margin-top: 0.4rem;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    color: var(--frost);
+  }
+  /* ---- checklists ---- */
+  ul.checklist { list-style: none; }
+  ul.checklist li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--nord2);
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+  }
+  ul.checklist li:last-child { border-bottom: none; }
+  .box {
+    width: 16px; height: 16px;
+    flex: none;
+    border: 1.5px solid var(--brown2);
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--nord0);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  li.done .box { background: var(--brown); border-color: var(--brown); }
+  li.done { color: var(--nord3); text-decoration: line-through; text-decoration-color: var(--brown-dim); }
+  /* ---- word of the day ---- */
+  .wotd { grid-column: 1 / -1; text-align: center; }
+  .wotd .jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 2.4rem;
+    font-weight: 600;
+    color: var(--snow2);
+  }
+  .wotd .reading {
+    margin-top: 0.3rem;
+    font-family: 'Noto Serif JP', serif;
+    color: var(--frost);
+    font-size: 1.05rem;
+  }
+  .wotd .meaning {
+    margin-top: 0.55rem;
+    font-style: italic;
+    color: var(--brown);
+    font-size: 0.95rem;
+  }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="grid">
+
+  <div class="card countdown">
+    <h2>MEXT Countdown</h2>
+    <div class="days" id="cd-days">–</div>
+    <div class="sub">days until July 7</div>
+    <div class="hms" id="cd-hms"></div>
+  </div>
+
+  <div class="card">
+    <h2>Math</h2>
+    <ul class="checklist" id="math-list"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Japanese</h2>
+    <ul class="checklist" id="jp-list"></ul>
+  </div>
+
+  <div class="card wotd">
+    <h2>Word of the Day</h2>
+    <div class="jp" id="w-jp"></div>
+    <div class="reading" id="w-read"></div>
+    <div class="meaning" id="w-mean"></div>
+  </div>
+
+</div>
+
+<script>
+  /* ===== countdown to July 7 ===== */
+  function nextJuly7() {
+    const now = new Date();
+    let t = new Date(now.getFullYear(), 6, 7); // July = month 6
+    if (now > t) t = new Date(now.getFullYear() + 1, 6, 7);
+    return t;
+  }
+  function tick() {
+    const diff = nextJuly7() - new Date();
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor(diff / 3600000) % 24;
+    const m = Math.floor(diff / 60000) % 60;
+    const s = Math.floor(diff / 1000) % 60;
+    document.getElementById('cd-days').textContent = d;
+    document.getElementById('cd-hms').textContent =
+      String(h).padStart(2,'0') + ' : ' + String(m).padStart(2,'0') + ' : ' + String(s).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ===== checklists (persist per day) ===== */
+  const tasks = {
+    'math-list': ['Problem set', 'Review notes', 'Past exam questions'],
+    'jp-list':   ['Anki reviews', 'Grammar point', 'Reading practice', 'Listening']
+  };
+  const today = new Date().toISOString().slice(0, 10);
+  const KEY = 'dash-checks';
+  let saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  if (saved.date !== today) saved = { date: today, done: {} };
+
+  for (const [listId, items] of Object.entries(tasks)) {
+    const ul = document.getElementById(listId);
+    items.forEach((label, i) => {
+      const id = listId + '-' + i;
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="box"></span><span>' + label + '</span>';
+      if (saved.done[id]) { li.classList.add('done'); li.querySelector('.box').textContent = '✓'; }
+      li.addEventListener('click', () => {
+        const on = li.classList.toggle('done');
+        li.querySelector('.box').textContent = on ? '✓' : '';
+        saved.done[id] = on;
+        localStorage.setItem(KEY, JSON.stringify(saved));
+      });
+      ul.appendChild(li);
+    });
+  }
+  localStorage.setItem(KEY, JSON.stringify(saved));
+
+  /* ===== Japanese word of the day (deterministic daily pick) ===== */
+  const words = [
+    ['努力','どりょく','effort; endeavor'],
+    ['挑戦','ちょうせん','challenge; attempt'],
+    ['夢','ゆめ','dream'],
+    ['継続','けいぞく','continuation; persistence'],
+    ['黄昏','たそがれ','twilight; dusk'],
+    ['木漏れ日','こもれび','sunlight filtering through trees'],
+    ['懐かしい','なつかしい','nostalgic; dear'],
+    ['儚い','はかない','fleeting; ephemeral'],
+    ['頑張る','がんばる','to persevere; to do one\'s best'],
+    ['覚悟','かくご','resolve; readiness'],
+    ['静寂','せいじゃく','silence; stillness'],
+    ['切磋琢磨','せっさたくま','improving oneself through friendly rivalry'],
+    ['一期一会','いちごいちえ','once-in-a-lifetime encounter'],
+    ['学問','がくもん','scholarship; learning'],
+    ['留学','りゅうがく','studying abroad'],
+    ['奨学金','しょうがくきん','scholarship (money)'],
+    ['合格','ごうかく','passing (an exam)'],
+    ['積み重ね','つみかさね','accumulation (of effort)'],
+    ['朝焼け','あさやけ','morning glow; sunrise colors'],
+    ['不撓不屈','ふとうふくつ','indomitable; unyielding'],
+    ['志','こころざし','ambition; aspiration'],
+    ['丁寧','ていねい','careful; polite; meticulous'],
+    ['集中','しゅうちゅう','concentration; focus'],
+    ['習慣','しゅうかん','habit; custom'],
+    ['夜明け','よあけ','dawn; daybreak'],
+    ['粘り強い','ねばりづよい','tenacious; persistent'],
+    ['未来','みらい','future'],
+    ['旅立ち','たびだち','setting off on a journey'],
+    ['基礎','きそ','foundation; basics'],
+    ['成長','せいちょう','growth; development']
+  ];
+  // simple date hash so the word changes once per day
+  let hash = 0;
+  for (const c of today) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+  const w = words[hash % words.length];
+  document.getElementById('w-jp').textContent = w[0];
+  document.getElementById('w-read').textContent = w[1];
+  document.getElementById('w-mean').textContent = w[2];
+</script>
+</body>
+</html>
